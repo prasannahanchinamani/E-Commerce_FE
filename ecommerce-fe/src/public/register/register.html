@@ -1,0 +1,220 @@
+<div class="login-page register-page">
+
+  <!-- Left branding section -->
+  <section class="hero" aria-hidden="true">
+    <span class="glow g1"></span>
+    <span class="glow g2"></span>
+    <span class="ring r1"></span>
+    <span class="ring r2"></span>
+    <span class="spark s1"></span>
+    <span class="spark s2"></span>
+    <span class="spark s3"></span>
+
+    <div class="bunting">
+      @for (i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]; track i) {
+      <i [style.--i]="i"></i>
+      }
+    </div>
+
+    <div class="hero-copy">
+      <div class="logo-card">
+        <img class="brand-logo" src="/assets/logo.png" alt="PANI" />
+      </div>
+
+      <a class="logo" routerLink="/">Custom<span>Design</span></a>
+
+      <div class="hero-tag">YOUR CREATIVITY, OUR CRAFT</div>
+
+      <h2>
+        Create something<br />
+        <em>beautiful.</em>
+      </h2>
+
+      <p>
+        Join a community of independent creators
+        and discover designs made especially
+        for your moments.
+      </p>
+
+      <ul class="chips">
+        <li>Verified sellers</li>
+        <li>Secure payments</li>
+        <li>Made to order</li>
+      </ul>
+
+      <div class="hero-bottom">
+        <span class="hero-line"></span>
+        <span>Every creation tells a story.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right registration form -->
+  <section class="panel">
+    <form class="box" (ngSubmit)="submit()" novalidate>
+
+      <div class="mobile-brand">
+        <img src="/assets/logo.png" alt="PANI" />
+        <a class="logo" routerLink="/">Custom<span>Design</span></a>
+      </div>
+
+      <div class="form-heading">
+        <span class="eyebrow">LET'S GET STARTED</span>
+        <h1>Create your account<span>.</span></h1>
+        <p class="sub">Join us and bring your creative ideas to life.</p>
+      </div>
+
+      <!-- Full name -->
+      <label class="field">
+        <span>Full name</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+          <input type="text" name="fullName" [(ngModel)]="fullName"
+                 placeholder="Enter your full name" autocomplete="name" required />
+        </div>
+      </label>
+
+      <!-- Email -->
+      <label class="field">
+        <span>Email address</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="14" rx="3" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+          <input type="email" name="email" [(ngModel)]="email"
+                 placeholder="you@example.com" autocomplete="email" required />
+        </div>
+      </label>
+
+      <!-- Phone -->
+      <label class="field">
+        <span>Phone number</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z" />
+          </svg>
+          <input type="number" name="number" [(ngModel)]="number"
+                 placeholder="Enter your phone number" autocomplete="tel" required />
+        </div>
+      </label>
+
+      <!-- Role -->
+      <div class="field role-field">
+        <span>I want to join as</span>
+
+        <button type="button" class="input role-trigger"
+                [class.open]="roleOpen()"
+                (click)="roleOpen.set(!roleOpen())"
+                aria-haspopup="listbox" [attr.aria-expanded]="roleOpen()">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+            <path d="M17 8h5M19.5 5.5v5" />
+          </svg>
+          <span class="value" [class.placeholder]="!role">
+            {{ selectedRoleLabel || 'Select buyer or seller' }}
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        @if (roleOpen()) {
+        <div class="role-menu" role="listbox">
+          @for (r of roles; track r.value) {
+          <button type="button" role="option" class="role-option"
+                  [class.active]="role === r.value"
+                  [attr.aria-selected]="role === r.value"
+                  (click)="selectRole(r.value)">
+            <span>{{ r.label }}</span>
+
+            @if (r.value === 'buyer') {
+            <!-- shopping bag -->
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 8h14l-1 12H6L5 8z" />
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+            } @else {
+            <!-- storefront -->
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l1.5-5h15L21 9" />
+              <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+              <path d="M5 12v8h14v-8" />
+              <path d="M10 20v-5h4v5" />
+            </svg>
+            }
+          </button>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Password -->
+      <label class="field">
+        <span>Password</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="4" y="10" width="16" height="10" rx="3" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          <input [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="password"
+                 placeholder="Minimum 8 characters" autocomplete="new-password" required />
+          <button type="button" class="eye" (click)="showPassword.set(!showPassword())"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        <small class="hint">Use at least 8 characters, with a letter and a number.</small>
+      </label>
+
+      <!-- Confirm password -->
+      <label class="field">
+        <span>Confirm password</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="4" y="10" width="16" height="10" rx="3" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            <path d="m9 15 2 2 4-4" />
+          </svg>
+          <input [type]="showConfirmPassword() ? 'text' : 'password'" name="confirmPassword"
+                 [(ngModel)]="confirmPassword" placeholder="Re-enter your password"
+                 autocomplete="new-password" required />
+          <button type="button" class="eye" (click)="showConfirmPassword.set(!showConfirmPassword())"
+                  [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'">
+            {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </label>
+
+      @if (error()) {
+      <div class="alert" role="alert">
+        <span>!</span>
+        {{ error() }}
+      </div>
+      }
+
+      <button class="cta" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Creating account...' : 'Create account' }}
+        @if (!busy()) {
+        <span class="arrow">→</span>
+        }
+      </button>
+
+      <p class="foot">
+        Already have an account?
+        <a routerLink="/login">Log in</a>
+      </p>
+
+      <div class="form-note">
+        By creating an account, you can explore custom creations
+        from independent makers.
+      </div>
+    </form>
+  </section>
+</div>
