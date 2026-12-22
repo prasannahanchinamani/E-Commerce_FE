@@ -1,1 +1,136 @@
-<p>order-details works!</p>
+<section class="page">
+  <div class="page-header">
+    <a class="btn btn-ghost btn-sm" routerLink="/buyer/orders">&larr; Back to Orders</a>
+  </div>
+
+  @if (message()) {
+    <p class="alert alert-success">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="alert alert-error">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <div class="card empty-state">Loading order details...</div>
+  } @else if (order(); as o) {
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1>Order #{{ o.id }}</h1>
+          <p class="muted">Placed {{ o.createdAt | date: 'medium' }}</p>
+        </div>
+        <span [class]="'badge status-' + o.status.toLowerCase()">{{ o.status.replaceAll('_', ' ') }}</span>
+      </div>
+
+      <div class="meta-grid">
+        <div>
+          <span class="muted">Order Type</span>
+          <p><strong>{{ o.type }}</strong></p>
+        </div>
+        <div>
+          <span class="muted">Payment</span>
+          <p><strong>{{ o.paymentStatus }}</strong></p>
+        </div>
+        <div>
+          <span class="muted">Total Quantity</span>
+          <p><strong>{{ o.quantity }}</strong></p>
+        </div>
+        <div>
+          <span class="muted">Total Amount</span>
+          <p><strong>{{ o.amount | currency: 'INR' }}</strong></p>
+        </div>
+      </div>
+
+      @if (o.cancellationReason) {
+        <div class="alert alert-error">
+          <strong>Cancelled:</strong> {{ o.cancellationReason }}
+          @if (o.cancelledAt) {
+            <span class="muted">({{ o.cancelledAt | date: 'medium' }})</span>
+          }
+        </div>
+      }
+
+      @if (o.deliveredAt) {
+        <div class="alert alert-success">
+          <strong>Delivered:</strong> {{ o.deliveredAt | date: 'medium' }}
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Order Items</h3>
+      </div>
+
+      @for (item of o.items; track item.productId) {
+        <div class="row item-row">
+          <img class="thumb" [src]="item.imageUrl || 'https://placehold.co/72x72?text=Item'" [alt]="item.productName" />
+          <div class="info">
+            <h4>{{ item.productName }}</h4>
+            @if (item.specifications) {
+              <p class="muted">{{ item.specifications }}</p>
+            }
+            <p class="muted">Seller: {{ item.sellerName || item.sellerEmail }}</p>
+            @if (item.estimatedProductionDays) {
+              <p class="muted">Estimated production: {{ item.estimatedProductionDays }} day(s)</p>
+            }
+            <p>{{ item.unitPrice | currency: 'INR' }} &times; {{ item.quantity }}</p>
+          </div>
+          <strong class="tabular">{{ item.lineTotal | currency: 'INR' }}</strong>
+        </div>
+      }
+    </div>
+
+    @if (o.address; as addr) {
+      <div class="card">
+        <div class="card-header">
+          <h3>Delivery Address</h3>
+        </div>
+        <p>{{ addr.line1 }}</p>
+        @if (addr.line2) {
+          <p>{{ addr.line2 }}</p>
+        }
+        <p>{{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
+        <p class="muted">Phone: {{ addr.phone }}</p>
+      </div>
+    }
+
+    @if (o.status === 'AWAITING_PAYMENT') {
+      <form class="card form" (ngSubmit)="cancelOrder()">
+        <div class="card-header">
+          <h3>Cancel Order</h3>
+        </div>
+        <div class="form-group">
+          <label for="cancelReason">Reason for cancellation</label>
+          <textarea
+            id="cancelReason"
+            name="cancelReason"
+            [ngModel]="cancelReason()"
+            (ngModelChange)="cancelReason.set($event)"
+            placeholder="Let us know why you are cancelling..."
+            required
+          ></textarea>
+        </div>
+        <div class="card-footer">
+          <button type="submit" class="btn-danger" [disabled]="!cancelReason().trim() || busy()">
+            {{ busy() ? 'Cancelling...' : 'Cancel Order' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (o.status === 'IN_PRODUCTION') {
+      <div class="card">
+        <div class="card-header">
+          <h3>Confirm Delivery</h3>
+        </div>
+        <p class="muted">Once you have received your order, confirm delivery below.</p>
+        <div class="card-footer">
+          <button type="button" class="btn-primary" [disabled]="busy()" (click)="confirmDelivery()">
+            {{ busy() ? 'Confirming...' : 'Confirm Delivery' }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+</section>

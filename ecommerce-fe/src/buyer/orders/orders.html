@@ -1,1 +1,69 @@
-<p>orders works!</p>
+<section class="page">
+  <div class="row-between">
+    <h1>My Orders</h1>
+    <a class="btn btn-ghost btn-sm" routerLink="/buyer">&larr; Back to Dashboard</a>
+  </div>
+
+  <div class="row">
+    @for (f of filters; track f.value) {
+      <button
+        type="button"
+        class="btn-sm"
+        [class.btn-primary]="status() === f.value"
+        [attr.aria-pressed]="status() === f.value"
+        (click)="setStatus(f.value)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="card empty-state">Loading orders...</div>
+  } @else if (error()) {
+    <div class="alert alert-error">
+      {{ error() }}
+      <button type="button" class="btn-sm" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    @for (o of orders(); track o.id) {
+      <a class="card card-link" [routerLink]="['/buyer/orders', o.id]">
+        <div class="card-header">
+          <div>
+            <h3>Order #{{ o.id }}</h3>
+            <p class="muted">Placed {{ o.createdAt | date: 'medium' }}</p>
+          </div>
+          <span [class]="'badge status-' + o.status.toLowerCase()">{{ o.status.replaceAll('_', ' ') }}</span>
+        </div>
+        <div class="row-between">
+          <div class="row">
+            @if (o.items[0]; as item) {
+              <img class="thumb" [src]="item.imageUrl || 'https://placehold.co/72x72?text=Item'" [alt]="item.productName" />
+              <div>
+                <p><strong>{{ item.productName }}</strong></p>
+                <p class="muted">
+                  Quantity: {{ o.quantity }}
+                  @if (o.items.length > 1) { (+{{ o.items.length - 1 }} more items) }
+                </p>
+              </div>
+            }
+          </div>
+          <strong class="tabular">{{ o.amount | currency: 'INR' }}</strong>
+        </div>
+      </a>
+    } @empty {
+      <div class="card empty-state">
+        <h3>No orders here</h3>
+        <p>Choose another status to see more orders.</p>
+      </div>
+    }
+
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button type="button" class="btn-sm" [disabled]="page() === 0" (click)="goToPage(page() - 1)">Previous</button>
+        <span class="muted">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+        <button type="button" class="btn-sm" [disabled]="page() + 1 >= totalPages()" (click)="goToPage(page() + 1)">Next</button>
+      </div>
+    }
+  }
+</section>
