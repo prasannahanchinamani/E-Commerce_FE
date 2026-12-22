@@ -8,6 +8,7 @@ export const PUBLIC_ROUTES: Routes = [{
   children: [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
     { path: 'login', loadComponent: () => import('./login/login').then(m => m.Login) },
-    { path: 'register', loadComponent: () => import('./register/register').then(m => m.Register) }
+    { path: 'register', loadComponent: () => import('./register/register').then(m => m.Register) },
+    { path: 'forgot-password', loadComponent: () => import('./forgot/forgot').then(m => m.Forgot) }
   ]
 }]

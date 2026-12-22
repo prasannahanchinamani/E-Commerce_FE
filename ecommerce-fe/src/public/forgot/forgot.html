@@ -1,0 +1,54 @@
+<div class="login-page">
+  <!-- Left: brand panel -->
+  <section class="hero">
+    <span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span>
+    <span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
+    <span class="spark s1" aria-hidden="true"></span><span class="spark s2" aria-hidden="true"></span><span class="spark s3" aria-hidden="true"></span>
+    <div class="bunting" aria-hidden="true">
+      @for (i of flags; track i) { <i [style.--i]="i"></i> }
+    </div>
+
+    <div class="hero-copy">
+      <div class="logo-card"><img class="brand-logo" src="assets/logo.png" alt="PANI" /></div>
+      <a class="logo" routerLink="/">◆ CustomDesign</a>
+      <h2>made by <em>hand</em>.</h2>
+      <p>Discover custom designs from <br />
+         independent makers crafted for your moments.</p>
+      <ul class="chips">
+        <li>Verified sellers</li><li>Secure payments</li><li>Made to order</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Right: form -->
+  <section class="panel">
+    <form class="box" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div class="mobile-brand">
+        <img src="assets/logo.png" alt="PANI" />
+        <a class="logo" routerLink="/">◆ CustomDesign</a>
+      </div>
+      <h1>Forgot password</h1>
+      <p class="sub">Enter your email and we'll send you a reset link.</p>
+
+      <label class="field">
+        <span>Email</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          <input type="email" name="email" [(ngModel)]="email" placeholder="you@example.com" autocomplete="username" required />
+        </div>
+      </label>
+
+      @if (msg()) { <div class="success" role="status">{{ msg() }}</div> }
+      @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
+
+      <button class="cta" [disabled]="busy() || !email">
+        {{ busy() ? 'Sending…' : 'Send reset link' }}
+      </button>
+      <p class="foot">Remembered it? <a routerLink="/login">Back to log in</a></p>
+
+      <div class="joke">
+        <p>{{ joke() }}</p>
+      </div>
+    </form>
+  </section>
+</div>
