@@ -1,1 +1,137 @@
-<p>addresses works!</p>
+<div class="page">
+  <header class="banner">
+    <h1>📦 Delivery addresses</h1>
+    <p>Where should we send your orders?</p>
+  </header>
+
+  <div class="layout">
+    <section class="box">
+      <h2>{{ editingId() === null ? 'Add new address' : 'Edit address' }}</h2>
+
+      <form (ngSubmit)="submit()" novalidate>
+        <div class="row">
+          <label class="field">
+            <span>Full name</span>
+            <input name="fullName" [(ngModel)]="form.fullName" autocomplete="name" placeholder="Your full name" />
+          </label>
+          <label class="field">
+            <span>Phone number</span>
+            <input name="phone" type="tel" inputmode="numeric" maxlength="10" [(ngModel)]="form.phone"
+              autocomplete="tel-national" placeholder="10-digit mobile" />
+          </label>
+        </div>
+        <div class="row">
+          <div class="field state-field">
+            <span>State</span>
+            <button type="button" class="trigger" [attr.aria-expanded]="stateOpen()" (click)="toggleStates()">
+              @if (form.state) {
+              <b class="icon">{{ symbol(form.state) }}</b> {{ form.state }}
+              } @else {
+              <em>Select state</em>
+              }
+              <i>▾</i>
+            </button>
+
+            @if (stateOpen()) {
+            <div class="menu">
+              <input type="search" placeholder="Search state" aria-label="Search state"
+                (input)="stateSearch.set($any($event.target).value)" (keydown.enter)="$event.preventDefault()" />
+              <ul>
+                @for (s of filteredStates(); track s.name) {
+                <li>
+                  <button type="button" [class.active]="s.name === form.state" (click)="pickState(s.name)">
+                    <b class="icon">{{ symbol(s.name) }}</b>
+                    <span>{{ s.name }}</span>
+                    <small>{{ s.state_code }}</small>
+                  </button>
+                </li>
+                } @empty {
+                <li class="empty">No states to show</li>
+                }
+              </ul>
+            </div>
+            }
+          </div>
+
+          <label class="field">
+            <span>City</span>
+            @if (form.state && !citiesLoading() && !cities().length) {
+            <input name="city" [(ngModel)]="form.city" placeholder="Type your city" />
+            } @else {
+            <select name="city" [(ngModel)]="form.city" [disabled]="!form.state || citiesLoading()">
+              <option value="">
+                {{ citiesLoading() ? 'Loading cities...' : form.state ? 'Select city' : 'Select state first' }}
+              </option>
+              @if (form.city && !cities().includes(form.city)) {
+              <option [value]="form.city">{{ form.city }}</option>
+              }
+              @for (c of cities(); track $index) {
+              <option [value]="c">{{ c }}</option>
+              }
+            </select>
+            }
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Address line 1</span>
+          <input name="line1" [(ngModel)]="form.line1" autocomplete="address-line1" placeholder="House no, street" />
+        </label>
+
+        <label class="field">
+          <span>Address line 2 (optional)</span>
+          <input name="line2" [(ngModel)]="form.line2" autocomplete="address-line2" placeholder="Area, landmark" />
+        </label>
+
+        <label class="field">
+          <span>Pincode</span>
+          <input name="pincode" inputmode="numeric" maxlength="6" [(ngModel)]="form.pincode" autocomplete="postal-code"
+            placeholder="6-digit pincode" />
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="default" [(ngModel)]="form.default" />
+          Make this my default address
+        </label>
+
+        @if (error()) {
+        <div class="alert" role="alert">⚠️ {{ error() }}</div>
+        }
+
+        <button type="submit" class="cta" [disabled]="busy()">
+          {{ busy() ? 'Saving...' : editingId() === null ? 'Save address' : 'Update address' }}
+        </button>
+
+        @if (editingId() !== null) {
+        <button type="button" class="cancel" [disabled]="busy()" (click)="reset()">Cancel</button>
+        }
+      </form>
+    </section>
+
+    <section class="box">
+      <h2>Saved addresses</h2>
+
+      @for (a of addresses(); track a.id) {
+      <article class="card" [class.selected]="editingId() === a.id">
+        <b class="avatar">{{ symbol(a.state) }}</b>
+        <div>
+          <strong>{{ a.fullName }}</strong>
+          @if (a.default) { <span class="badge">Default</span> }
+          @if (a.addressType) {
+          <span class="badge">{{ a.addressType === 'PERMANENT' ? '🏠 Permanent' : '⏳ Temporary' }}</span>
+          }
+          <p>{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}</p>
+          <p>{{ a.city }}, {{ a.state }} - {{ a.pincode }}</p>
+          <p>📞 {{ a.phone }}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="edit" [disabled]="busy()" (click)="edit(a)">Edit</button>
+          <button type="button" class="delete" [disabled]="busy()" (click)="remove(a)">Delete</button>
+        </div>
+      </article>
+      } @empty {
+      <p class="empty">No saved addresses yet.</p>
+      }
+    </section>
+  </div>
+</div>

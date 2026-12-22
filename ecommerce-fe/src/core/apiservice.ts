@@ -21,4 +21,8 @@ export class Apiservice {
     return this.http.get<ApiResponse<T>>(API + path).pipe(map(r => r?.data));
   }
 
+  delete<T>(path: string): Observable<T> {
+    return this.http.delete<ApiResponse<T>>(API + path).pipe(map(r => r?.data));
+  }
+
 }

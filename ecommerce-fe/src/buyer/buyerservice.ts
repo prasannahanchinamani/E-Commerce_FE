@@ -10,7 +10,8 @@ export interface AddressRequest {
   city: string;
   state: string;
   pincode: string;
-  default: boolean; // Jackson's name for a Lombok "boolean isDefault"
+  default: boolean;
+  addressType: string;
 }
 
 export interface Address extends AddressRequest {
@@ -19,19 +20,22 @@ export interface Address extends AddressRequest {
 
 @Injectable({ providedIn: 'root' })
 export class Buyerservice {
-    private api = inject(Apiservice);
+  private api = inject(Apiservice);
 
-    private path = '/buyer/addresses';
-    
-      getAll(): Observable<Address[]> {
-        return this.api.get<Address[]>(this.path);
-      }
-    
-      create(req: AddressRequest): Observable<Address> {
-        return this.api.post<Address>(this.path, req);
-      }
-    
-      update(id: number, req: AddressRequest): Observable<Address> {
-        return this.api.put<Address>(`${this.path}/${id}`, req);
-      }
+  private path = '/buyer/addresses';
+
+  getAll(): Observable<Address[]> {
+    return this.api.get<Address[]>(this.path);
+  }
+
+  create(req: AddressRequest): Observable<Address> {
+    return this.api.post<Address>(this.path, req);
+  }
+
+  update(id: number, req: AddressRequest): Observable<Address> {
+    return this.api.put<Address>(`${this.path}/${id}`, req);
+  }
+  remove(id: number) {
+    return this.api.delete<string>(`/buyer/addresses/${id}`);
+  }
 }
